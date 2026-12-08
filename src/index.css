@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Palette — Crisp White Canvas (Obembe Authority Theme) */
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #F8FAFC;
+  --bg-elevated: #FFFFFF;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --border-hairline: #E2E8F0;
+
+  /* Brand, Royal Blue, Emerald & Warm Amber CTA Accents */
+  --accent-royal: #1D4ED8;
+  --accent-royal-hover: #1E40AF;
+  --accent-gold: #1D4ED8;
+  --accent-gold-hover: #1E40AF;
+  --accent-navy: #0F172A;
+  --accent-neolife: #059669;
+  --accent-neolife-btn: #059669;
+  --accent-neolife-soft: #ECFDF5;
+  --accent-studio: #0F172A;
+  --accent-studio-soft: #EFF6FF;
+  --cta-bg: #F59E0B;
+  --cta-bg-hover: #D97706;
+  --cta-fg: #0F172A;
+  --logo-bg: #0F172A;
+  --logo-fg: #FFFFFF;
+
+  /* Semantic Status Surfaces */
+  --status-success-bg: #ECFDF5;
+  --status-success-border: #A7F3D0;
+  --status-success-text: #065F46;
+  --status-warning-bg: #FFFBEB;
+  --status-warning-border: #FDE68A;
+  --status-warning-text: #92400E;
+  --status-error-bg: #FEF2F2;
+  --status-error-border: #FECACA;
+  --status-error-text: #991B1B;
+  --status-info-bg: #EFF6FF;
+  --status-info-border: #BFDBFE;
+  --status-info-text: #1E40AF;
+
+  /* Typography */
+  --font-display: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Layout, Radius & Elevation */
+  --container-max: 80rem;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-popover: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-modal: 0 20px 48px rgba(15, 23, 42, 0.16);
+}
+
+.dark {
+  /* Palette — Deep Navy-Slate Dark Mode */
+  --bg-canvas: #0F172A;
+  --bg-surface: #1E293B;
+  --bg-elevated: #162032;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --border-hairline: #334155;
+
+  /* Brand, Royal Blue, Emerald & Warm Amber CTA Accents */
+  --accent-royal: #60A5FA;
+  --accent-royal-hover: #93C5FD;
+  --accent-gold: #60A5FA;
+  --accent-gold-hover: #93C5FD;
+  --accent-navy: #F8FAFC;
+  --accent-neolife: #34D399;
+  --accent-neolife-btn: #059669;
+  --accent-neolife-soft: #064E3B;
+  --accent-studio: #F8FAFC;
+  --accent-studio-soft: #1E293B;
+  --cta-bg: #F59E0B;
+  --cta-bg-hover: #FBBF24;
+  --cta-fg: #0F172A;
+  --logo-bg: #1E293B;
+  --logo-fg: #F8FAFC;
+
+  /* Semantic Status Surfaces */
+  --status-success-bg: #064E3B;
+  --status-success-border: #047857;
+  --status-success-text: #A7F3D0;
+  --status-warning-bg: #451A03;
+  --status-warning-border: #92400E;
+  --status-warning-text: #FDE68A;
+  --status-error-bg: #450A0A;
+  --status-error-border: #991B1B;
+  --status-error-text: #FECACA;
+  --status-info-bg: #172554;
+  --status-info-border: #1D4ED8;
+  --status-info-text: #BFDBFE;
+
+  /* Elevation */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.34);
+  --shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.48);
+  --shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.64);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    line-height: 1.65;
+    overflow-x: hidden;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .dark body {
+    letter-spacing: 0.005em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-royal);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,441 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized platform administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "createdAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public or private site-wide configuration.",
+      "type": "object",
+      "properties": {
+        "scope": { "type": "string", "enum": ["public", "private"] },
+        "siteTitle": { "type": "string", "maxLength": 120 },
+        "brandTagline": { "type": "string", "maxLength": 200 },
+        "portraitUrl": { "type": "string", "maxLength": 500 },
+        "portraitAlt": { "type": "string", "maxLength": 200 },
+        "contactEmail": { "type": "string", "maxLength": 200 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "whatsappMessage": { "type": "string", "maxLength": 300 },
+        "neolifeShopUrl": { "type": "string", "maxLength": 500 },
+        "neolifeRegisterUrl": { "type": "string", "maxLength": 500 },
+        "studio74Url": { "type": "string", "maxLength": 500 },
+        "referenceCurrency": { "type": "string", "maxLength": 10 },
+        "unlockDurationDays": { "type": "number" },
+        "ga4MeasurementId": { "type": "string", "maxLength": 60 },
+        "metaPixelId": { "type": "string", "maxLength": 60 },
+        "googleAdsId": { "type": "string", "maxLength": 60 },
+        "defaultSeoTitle": { "type": "string", "maxLength": 120 },
+        "defaultSeoDescription": { "type": "string", "maxLength": 320 },
+        "emailSenderName": { "type": "string", "maxLength": 120 },
+        "emailSenderAddress": { "type": "string", "maxLength": 200 },
+        "notificationEmail": { "type": "string", "maxLength": 200 },
+        "translationEnabled": { "type": "boolean" },
+        "socialLinksJson": { "type": "string", "maxLength": 4000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scope", "updatedAt"]
+    },
+    "PageContent": {
+      "title": "PageContent",
+      "description": "Editable CMS content blocks for a public page.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 400 },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "sections": { "type": "object" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "title", "published", "updatedAt"]
+    },
+    "ProductCategory": {
+      "title": "ProductCategory",
+      "description": "NeoLife product category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 400 },
+        "sortOrder": { "type": "number" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "published", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "NeoLife product catalog entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "specifications": { "type": "string", "maxLength": 2000 },
+        "priceNgn": { "type": "number" },
+        "referenceCurrency": { "type": "string", "maxLength": 10 },
+        "images": { "type": "array" },
+        "shopUrl": { "type": "string", "maxLength": 500 },
+        "availability": { "type": "string", "enum": ["available", "out_of_stock", "placeholder"] },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "categoryId", "referenceCurrency", "availability", "published", "createdAt", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Verified authorized customer or mentee testimonial.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "maxLength": 120 },
+        "context": { "type": "string", "maxLength": 120 },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "category": { "type": "string", "enum": ["product", "mentorship", "business", "creative"] },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "quote", "category", "published", "createdAt", "updatedAt"]
+    },
+    "CreativeProject": {
+      "title": "CreativeProject",
+      "description": "74 Studio creative showcase item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "clientName": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "videoPreviewUrl": { "type": "string", "maxLength": 500 },
+        "externalUrl": { "type": "string", "maxLength": 500 },
+        "displayOrder": { "type": "number" },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "displayOrder", "published", "createdAt", "updatedAt"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Insights blog article with sealed gated body.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "summary": { "type": "string", "maxLength": 600 },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "sealedContent": { "type": "string", "maxLength": 60000 },
+        "publicExcerpt": { "type": "string", "maxLength": 1200 },
+        "category": { "type": "string", "maxLength": 80 },
+        "author": { "type": "string", "maxLength": 100 },
+        "publishedAt": { "type": "string", "maxLength": 60 },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "attachmentName": { "type": "string", "maxLength": 160 },
+        "sealedAttachmentUrl": { "type": "string", "maxLength": 2000 },
+        "isGated": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "summary", "category", "author", "isGated", "published", "createdAt", "updatedAt"]
+    },
+    "ResourceItem": {
+      "title": "ResourceItem",
+      "description": "Gated downloadable resource entry.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "category": { "type": "string", "maxLength": 80 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileSizeLabel": { "type": "string", "maxLength": 40 },
+        "sealedFileUrl": { "type": "string", "maxLength": 2000 },
+        "isGated": { "type": "boolean" },
+        "downloadCount": { "type": "number" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "isGated", "published", "createdAt", "updatedAt"]
+    },
+    "EbookConfig": {
+      "title": "EbookConfig",
+      "description": "Student Digital Starter Pack eBook metadata and private storage reference.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 400 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "pdfFileName": { "type": "string", "maxLength": 200 },
+        "sealedPdfUrl": { "type": "string", "maxLength": 2000 },
+        "pdfReady": { "type": "boolean" },
+        "topics": { "type": "array" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "pdfReady", "published", "updatedAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Captured eBook or gated resource unlock lead.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "source": { "type": "string", "enum": ["ebook", "resource_unlock", "newsletter"] },
+        "interestCategory": { "type": "string", "maxLength": 80 },
+        "campaign": { "type": "string", "maxLength": 120 },
+        "utmSource": { "type": "string", "maxLength": 80 },
+        "utmMedium": { "type": "string", "maxLength": 80 },
+        "utmCampaign": { "type": "string", "maxLength": 120 },
+        "newsletterConsent": { "type": "boolean" },
+        "consentTimestamp": { "type": "string", "maxLength": 60 },
+        "deliveryStatus": { "type": "string", "enum": ["delivered", "pending_configuration", "failed", "not_applicable"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "source", "newsletterConsent", "createdAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Contact or business opportunity enquiry.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "category": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "sourcePage": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "replied", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email", "category", "message", "status", "createdAt"]
+    },
+    "EmailDelivery": {
+      "title": "EmailDelivery",
+      "description": "Log of outbound email workflow attempt.",
+      "type": "object",
+      "properties": {
+        "recipientEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "templateType": { "type": "string", "maxLength": 80 },
+        "provider": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["sent", "unconfigured", "failed"] },
+        "detail": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientEmail", "templateType", "provider", "status", "createdAt"]
+    },
+    "ContentAccessRecord": {
+      "title": "ContentAccessRecord",
+      "description": "Issued gated content access record.",
+      "type": "object",
+      "properties": {
+        "tokenHash": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tokenHash", "email", "expiresAtMs", "createdAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Privacy-safe first-party platform analytics event.",
+      "type": "object",
+      "properties": {
+        "eventName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "path": { "type": "string", "maxLength": 200 },
+        "referrer": { "type": "string", "maxLength": 300 },
+        "utmSource": { "type": "string", "maxLength": 80 },
+        "utmMedium": { "type": "string", "maxLength": 80 },
+        "utmCampaign": { "type": "string", "maxLength": 120 },
+        "itemId": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventName", "path", "createdAt"]
+    },
+    "TranslationResource": {
+      "title": "TranslationResource",
+      "description": "Language dictionary and human-review status.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 12 },
+        "name": { "type": "string", "maxLength": 60 },
+        "enabled": { "type": "boolean" },
+        "humanReviewed": { "type": "boolean" },
+        "strings": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "enabled", "updatedAt"]
+    },
+    "SupportedCurrency": {
+      "title": "SupportedCurrency",
+      "description": "Supported display currency configuration.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "name": { "type": "string", "maxLength": 60 },
+        "symbol": { "type": "string", "maxLength": 8 },
+        "enabled": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "symbol", "enabled", "updatedAt"]
+    },
+    "ExchangeRateSnapshot": {
+      "title": "ExchangeRateSnapshot",
+      "description": "Cached exchange rates anchored on NGN.",
+      "type": "object",
+      "properties": {
+        "base": { "type": "string", "maxLength": 6 },
+        "provider": { "type": "string", "maxLength": 80 },
+        "rates": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["base", "provider", "rates", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Admin mutation audit trail.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "targetCollection", "createdAt"]
+    },
+    "ConnectionProbe": {
+      "title": "ConnectionProbe",
+      "description": "Firestore connectivity check document.",
+      "type": "object",
+      "properties": {
+        "ok": { "type": "boolean" }
+      }
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profiles."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Public (id='public') and private (id='private') site configuration."
+    },
+    "/pages/{pageId}": {
+      "schema": { "$ref": "#/entities/PageContent" },
+      "description": "Editable CMS content blocks for public routes."
+    },
+    "/productCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ProductCategory" },
+      "description": "NeoLife product categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "NeoLife product catalogue."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Authorized customer and mentee testimonials."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/CreativeProject" },
+      "description": "74 Studio creative showcase projects."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Insights & blog articles."
+    },
+    "/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/ResourceItem" },
+      "description": "Resources library items."
+    },
+    "/ebooks/{ebookId}": {
+      "schema": { "$ref": "#/entities/EbookConfig" },
+      "description": "Student Digital Starter Pack configuration."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Captured leads (admin read; public create limited to resource/newsletter non-delivered status; eBook leads written server-side)."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Contact and opportunity enquiries (admin read-only, public create)."
+    },
+    "/emailDeliveries/{deliveryId}": {
+      "schema": { "$ref": "#/entities/EmailDelivery" },
+      "description": "Email workflow delivery logs (backend Admin SDK create only, admin read-only)."
+    },
+    "/contentAccess/{tokenId}": {
+      "schema": { "$ref": "#/entities/ContentAccessRecord" },
+      "description": "Gated content unlock tokens (backend Admin SDK create only, admin read/revoke)."
+    },
+    "/analyticsEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "First-party analytics events."
+    },
+    "/translationResources/{langCode}": {
+      "schema": { "$ref": "#/entities/TranslationResource" },
+      "description": "Multilingual string dictionaries."
+    },
+    "/supportedCurrencies/{currencyCode}": {
+      "schema": { "$ref": "#/entities/SupportedCurrency" },
+      "description": "Supported display currencies."
+    },
+    "/exchangeRates/{baseCurrency}": {
+      "schema": { "$ref": "#/entities/ExchangeRateSnapshot" },
+      "description": "Exchange rate cache anchored on NGN."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Admin mutation audit log."
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/ConnectionProbe" },
+      "description": "Startup Firestore connectivity probe."
+    }
+  }
+}

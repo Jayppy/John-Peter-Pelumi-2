@@ -1,0 +1,56 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isVerifiedAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'peculiarcustoms7@gmail.com';
+    }
+
+    function isSafeRasterImage(contentType) {
+      return contentType.matches('image/(jpeg|jpg|png|webp|gif)');
+    }
+
+    function isSafeVideo(contentType) {
+      return contentType.matches('video/(mp4|webm|quicktime)');
+    }
+
+    function isSafeGatedDocument(contentType) {
+      return contentType == 'application/pdf'
+        || contentType == 'application/msword'
+        || contentType == 'application/zip'
+        || contentType == 'application/octet-stream'
+        || contentType.matches('application/vnd\\.openxmlformats-officedocument\\..*')
+        || isSafeRasterImage(contentType);
+    }
+
+    // Publicly viewable brand media (portrait, product images, 74 Studio thumbnails/previews, article covers)
+    match /public/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isVerifiedAdmin()
+        && request.resource != null
+        && request.resource.size < 10 * 1024 * 1024
+        && (
+          isSafeRasterImage(request.resource.contentType) ||
+          isSafeVideo(request.resource.contentType)
+        );
+      allow delete: if isVerifiedAdmin();
+    }
+
+    // Gated downloadable assets (eBook PDF, Resource PDFs/workbooks, article attachments)
+    // Only verified admins can read/manage via Firebase Storage SDK; visitor downloads are streamed via backend endpoints.
+    match /gated/{allPaths=**} {
+      allow read: if isVerifiedAdmin();
+      allow create, update: if isVerifiedAdmin()
+        && request.resource != null
+        && request.resource.size < 25 * 1024 * 1024
+        && isSafeGatedDocument(request.resource.contentType);
+      allow delete: if isVerifiedAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
