@@ -16,3 +16,4 @@ uploads/
 serviceAccountKey.json
 *.pem
 *.key
+.wrangler/

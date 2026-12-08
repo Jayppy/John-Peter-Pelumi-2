@@ -282,6 +282,7 @@ export async function requestEbookEmailDelivery(payload: {
   detail: string;
   leadId?: string;
   leadSaved?: boolean;
+  downloadPath?: string;
 }> {
   const res = await fetch('/api/ebook/request', {
     method: 'POST',
@@ -295,6 +296,7 @@ export async function requestEbookEmailDelivery(payload: {
     detail: string;
     leadId?: string;
     leadSaved?: boolean;
+    downloadPath?: string;
     code?: string;
     error?: string;
   }>(res, 'Failed to submit eBook request');

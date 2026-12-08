@@ -678,7 +678,8 @@ export function createApiApp(deps: ApiAppDependencies): Express {
         req.header('x-forwarded-proto') || req.protocol,
         req.get('host')
       );
-      const downloadUrl = `${baseUrl}/api/ebook/download?token=${encodeURIComponent(downloadToken)}`;
+      const downloadPath = `/api/ebook/download?token=${encodeURIComponent(downloadToken)}`;
+      const downloadUrl = `${baseUrl}${downloadPath}`;
 
       const canonicalSenderName =
         privateSettings?.emailSenderName?.trim() || process.env.EMAIL_FROM_NAME || 'John Peter Pelumi';
@@ -743,6 +744,7 @@ export function createApiApp(deps: ApiAppDependencies): Express {
         ...emailRes,
         deliveryStage,
         leadSaved: true,
+        downloadPath,
       });
     } catch (err) {
       return handleBackendError(res, err, 'Unable to process eBook request right now.');
