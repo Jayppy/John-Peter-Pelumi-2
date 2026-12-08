@@ -218,9 +218,12 @@ export async function uploadAdminEbookPdf(file: File): Promise<string> {
     body: file,
   });
 
-  const data = await res.json();
+  const data = await safeReadJson<{ objectPath?: string; error?: string }>(
+    res,
+    'Failed to upload eBook PDF'
+  );
 
-  if (!res.ok) {
+  if (!res.ok || !data.objectPath) {
     throw new Error(data.error || 'Failed to upload eBook PDF.');
   }
 

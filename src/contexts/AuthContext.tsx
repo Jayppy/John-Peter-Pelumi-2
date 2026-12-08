@@ -25,8 +25,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(nextUser);
       setAuthError(null);
       if (nextUser) {
-        const verifiedAdmin = await ensureAdminRecord();
-        setIsAdmin(verifiedAdmin);
+        try {
+          const verifiedAdmin = await ensureAdminRecord();
+          setIsAdmin(verifiedAdmin);
+        } catch (err) {
+          setIsAdmin(false);
+          setAuthError(
+            err instanceof Error ? err.message : 'Unable to verify administrator access.'
+          );
+        }
       } else {
         setIsAdmin(false);
       }
@@ -50,8 +57,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       return true;
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';
-      setAuthError(msg);
+      const code = (err as { code?: string } | null)?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          `This domain (${window.location.hostname}) is not authorized in Firebase Authentication. Add it in Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setAuthError(
+          'The Google Sign-In popup was blocked by your browser. Please allow popups for this site and try again.'
+        );
+      } else if (code === 'auth/popup-closed-by-user') {
+        setAuthError('Sign-in was cancelled before completing Google authentication.');
+      } else {
+        const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';
+        setAuthError(msg);
+      }
       return false;
     }
   };

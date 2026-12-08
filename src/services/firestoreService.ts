@@ -62,7 +62,11 @@ export async function ensureAdminRecord(): Promise<boolean> {
     return false;
   } catch (err) {
     console.warn('Admin verification check failed:', err);
-    return false;
+    const code = (err as { code?: string } | null)?.code || '';
+    const detail = err instanceof Error ? err.message : String(err);
+    throw new Error(
+      `Admin verification failed in Firestore (${code || 'error'}): ${detail}`
+    );
   }
 }
 

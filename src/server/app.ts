@@ -87,6 +87,8 @@ export interface BackendDataStore {
 
 export interface BackendStorageStore {
   readFile(objectPath: string): Promise<{ buffer: Buffer; contentType?: string } | null>;
+  writeEbookPdf?(buffer: Buffer): Promise<string>;
+  readEbookPdf?(objectPath: string): Promise<{ buffer: Buffer; contentType?: string } | null>;
 }
 
 export type AdminVerifier = (req: Request) => Promise<{ uid: string; email: string } | null>;
@@ -526,6 +528,36 @@ export function createApiApp(deps: ApiAppDependencies): Express {
     }
   });
 
+  // Admin Private eBook PDF Upload Endpoint
+  app.post(
+    '/api/admin/ebook/upload',
+    express.raw({ type: 'application/pdf', limit: '25mb' }),
+    async (req: Request, res: Response) => {
+      try {
+        const admin = await verifyAdminBearer(req);
+        if (!admin) return res.status(403).json({ error: 'Administrator verification required.' });
+
+        if (!Buffer.isBuffer(req.body) || req.body.length < 5) {
+          return res.status(400).json({ error: 'Please upload a valid non-empty PDF file.' });
+        }
+
+        const header = req.body.subarray(0, 5).toString('ascii');
+        if (header !== '%PDF-') {
+          return res.status(400).json({ error: 'Uploaded file must be a valid PDF document.' });
+        }
+
+        if (!storageStore.writeEbookPdf) {
+          throw new BackendIamError('Private eBook PDF storage is not configured on this server.');
+        }
+
+        const objectPath = await storageStore.writeEbookPdf(req.body);
+        return res.status(201).json({ objectPath });
+      } catch (err) {
+        return handleBackendError(res, err, 'Failed to upload eBook PDF.');
+      }
+    }
+  );
+
   // Admin Content Sealing Endpoint
   app.post('/api/admin/seal', async (req: Request, res: Response) => {
     try {
@@ -744,7 +776,18 @@ export function createApiApp(deps: ApiAppDependencies): Express {
         return res.status(400).json({ error: 'Invalid gated storage reference.' });
       }
 
-      const fileData = await storageStore.readFile(objectPath);
+      let fileData: { buffer: Buffer; contentType?: string } | null = null;
+      if (storageStore.readEbookPdf) {
+        try {
+          fileData = await storageStore.readEbookPdf(objectPath);
+        } catch (ebookStorageErr) {
+          fileData = await storageStore.readFile(objectPath).catch(() => null);
+          if (!fileData) throw ebookStorageErr;
+        }
+      }
+      if (!fileData) {
+        fileData = await storageStore.readFile(objectPath);
+      }
       if (!fileData || !fileData.buffer || fileData.buffer.length === 0) {
         return res.status(404).json({ error: 'Stored PDF file could not be found.' });
       }
