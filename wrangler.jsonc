@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "johnpeterpelumi",
+  "name": "peter",
   "main": "src/worker.ts",
   "compatibility_date": "2025-12-01",
   "assets": {
