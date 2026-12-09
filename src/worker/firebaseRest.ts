@@ -430,33 +430,85 @@ export function createWorkerFirebaseClients(config: {
   }
 
   function getSupabaseConfig() {
-    const baseUrl = config.supabaseUrl.trim().replace(/\/+$/, '');
-    const serviceRoleKey = config.supabaseServiceRoleKey.trim();
-    const bucket = config.supabaseEbookBucket.trim();
+    let rawUrl = config.supabaseUrl
+      .trim()
+      .replace(/^["']+|["']+$/g, '')
+      .trim();
+    const serviceRoleKey = config.supabaseServiceRoleKey
+      .trim()
+      .replace(/^["']+|["']+$/g, '')
+      .trim();
+    const bucket = config.supabaseEbookBucket
+      .trim()
+      .replace(/^["']+|["']+$/g, '')
+      .trim();
 
-    if (!baseUrl || !serviceRoleKey || !bucket) {
+    if (!rawUrl || !serviceRoleKey || !bucket) {
       throw new WorkerBackendIamError(
-        'Supabase private eBook storage is not configured. Check the Cloudflare Worker environment variables.'
+        'Supabase private eBook storage is not configured. Check SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and SUPABASE_EBOOK_BUCKET in Cloudflare.'
       );
     }
 
+    if (/^postgres(ql)?:\/\//i.test(rawUrl)) {
+      throw new WorkerBackendIamError(
+        'SUPABASE_URL is currently a PostgreSQL database string. Replace it with your HTTPS Project URL (https://<project-ref>.supabase.co).'
+      );
+    }
+
+    if (!/^https?:\/\//i.test(rawUrl) && /^[a-z0-9.-]+\.[a-z]{2,}/i.test(rawUrl)) {
+      rawUrl = `https://${rawUrl}`;
+    }
+
+    let baseUrl = '';
     try {
-      const parsedUrl = new URL(baseUrl);
-      if (
-        parsedUrl.protocol !== 'https:' ||
-        parsedUrl.username ||
-        parsedUrl.password ||
-        parsedUrl.search ||
-        parsedUrl.hash ||
-        (parsedUrl.pathname !== '' && parsedUrl.pathname !== '/')
-      ) {
-        throw new Error('Invalid Supabase URL');
+      const parsedUrl = new URL(rawUrl);
+      const host = parsedUrl.hostname.toLowerCase();
+
+      if (host === 'supabase.com' || host === 'app.supabase.com') {
+        const dashMatch = /^\/dashboard\/project\/([a-z0-9]+)/i.exec(parsedUrl.pathname);
+        if (dashMatch?.[1]) {
+          baseUrl = `https://${dashMatch[1]}.supabase.co`;
+        }
+      } else if (/^([a-z0-9-]+)\.storage\.supabase\.co$/i.test(host)) {
+        const refMatch = /^([a-z0-9-]+)\.storage\.supabase\.co$/i.exec(host);
+        if (refMatch?.[1]) {
+          baseUrl = `https://${refMatch[1]}.supabase.co`;
+        }
+      } else if (/^([a-z0-9-]+)\.supabase\.co$/i.test(host)) {
+        baseUrl = `https://${host}`;
+      }
+
+      if (!baseUrl) {
+        if (
+          parsedUrl.protocol !== 'https:' ||
+          parsedUrl.username ||
+          parsedUrl.password ||
+          parsedUrl.search ||
+          parsedUrl.hash ||
+          (parsedUrl.pathname !== '' && parsedUrl.pathname !== '/')
+        ) {
+          throw new Error('Invalid Supabase URL');
+        }
+        baseUrl = parsedUrl.origin;
       }
     } catch {
-      throw new WorkerBackendIamError('Supabase eBook storage URL is invalid.');
+      throw new WorkerBackendIamError(
+        'Supabase eBook storage URL is invalid. Use your Project URL root like https://your-project-ref.supabase.co.'
+      );
     }
 
     return { baseUrl, serviceRoleKey, bucket };
+  }
+
+  function buildSupabaseHeaders(serviceRoleKey: string, extra?: Record<string, string>) {
+    const headers: Record<string, string> = {
+      apikey: serviceRoleKey,
+      ...extra,
+    };
+    if (!serviceRoleKey.startsWith('sb_secret_')) {
+      headers.Authorization = `Bearer ${serviceRoleKey}`;
+    }
+    return headers;
   }
 
   function supabaseObjectUrl(baseUrl: string, bucket: string, objectPath: string): string {
@@ -601,16 +653,17 @@ export function createWorkerFirebaseClients(config: {
       const objectPath = `gated/ebooks/${crypto.randomUUID()}.pdf`;
       const resp = await fetch(supabaseObjectUrl(sb.baseUrl, sb.bucket, objectPath), {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${sb.serviceRoleKey}`,
-          apikey: sb.serviceRoleKey,
+        headers: buildSupabaseHeaders(sb.serviceRoleKey, {
           'Content-Type': 'application/pdf',
           'x-upsert': 'false',
-        },
+        }),
         body: toArrayBuffer(bytes),
       });
       if (!resp.ok) {
-        throw new WorkerBackendIamError('Supabase could not store the eBook PDF.');
+        const detail = (await resp.text().catch(() => '')).slice(0, 160);
+        throw new WorkerBackendIamError(
+          `Supabase could not store the eBook PDF (HTTP ${resp.status}${detail ? `: ${detail}` : ''}).`
+        );
       }
       return objectPath;
     },
@@ -622,14 +675,14 @@ export function createWorkerFirebaseClients(config: {
       const sb = getSupabaseConfig();
       const resp = await fetch(supabaseObjectUrl(sb.baseUrl, sb.bucket, objectPath), {
         method: 'GET',
-        headers: {
-          Authorization: `Bearer ${sb.serviceRoleKey}`,
-          apikey: sb.serviceRoleKey,
-        },
+        headers: buildSupabaseHeaders(sb.serviceRoleKey),
       });
       if (resp.status === 404) return null;
       if (!resp.ok) {
-        throw new WorkerBackendIamError('Supabase could not retrieve the eBook PDF.');
+        const detail = (await resp.text().catch(() => '')).slice(0, 160);
+        throw new WorkerBackendIamError(
+          `Supabase could not retrieve the eBook PDF (HTTP ${resp.status}${detail ? `: ${detail}` : ''}).`
+        );
       }
       return {
         bytes: new Uint8Array(await resp.arrayBuffer()),

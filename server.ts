@@ -93,9 +93,30 @@ const adminDb = adminApp
 const adminStorage = adminApp ? getStorage(adminApp) : null;
 const storageBucketName =
   firebaseStorageBucket || (firebaseProjectId ? `${firebaseProjectId}.firebasestorage.app` : '');
-const supabaseUrl = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
-const supabaseServiceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-const supabaseEbookBucket = (process.env.SUPABASE_EBOOK_BUCKET || '').trim();
+const supabaseUrl = (process.env.SUPABASE_URL || '')
+  .trim()
+  .replace(/^["']+|["']+$/g, '')
+  .trim()
+  .replace(/\/+$/, '');
+const supabaseServiceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '')
+  .trim()
+  .replace(/^["']+|["']+$/g, '')
+  .trim();
+const supabaseEbookBucket = (process.env.SUPABASE_EBOOK_BUCKET || '')
+  .trim()
+  .replace(/^["']+|["']+$/g, '')
+  .trim();
+
+function buildSupabaseHeaders(serviceRoleKey: string, extra?: Record<string, string>) {
+  const headers: Record<string, string> = {
+    apikey: serviceRoleKey,
+    ...extra,
+  };
+  if (!serviceRoleKey.startsWith('sb_secret_')) {
+    headers.Authorization = `Bearer ${serviceRoleKey}`;
+  }
+  return headers;
+}
 
 function getSupabaseEbookConfig() {
   if (!supabaseUrl || !supabaseServiceRoleKey || !supabaseEbookBucket) {
@@ -104,28 +125,60 @@ function getSupabaseEbookConfig() {
     );
   }
 
-  try {
-    const parsedUrl = new URL(supabaseUrl);
-    const isSecureProtocol = parsedUrl.protocol === 'https:';
-    const isLocalDevelopment =
-      parsedUrl.protocol === 'http:' && parsedUrl.hostname === 'localhost';
+  let rawUrl = supabaseUrl;
+  if (/^postgres(ql)?:\/\//i.test(rawUrl)) {
+    throw new BackendIamError(
+      'SUPABASE_URL is currently a PostgreSQL database string. Replace it with your HTTPS Project URL (https://<project-ref>.supabase.co).'
+    );
+  }
+  if (!/^https?:\/\//i.test(rawUrl) && /^[a-z0-9.-]+\.[a-z]{2,}/i.test(rawUrl)) {
+    rawUrl = `https://${rawUrl}`;
+  }
 
-    if (
-      (!isSecureProtocol && !isLocalDevelopment) ||
-      parsedUrl.username ||
-      parsedUrl.password ||
-      parsedUrl.search ||
-      parsedUrl.hash ||
-      (parsedUrl.pathname !== '' && parsedUrl.pathname !== '/')
-    ) {
-      throw new Error('Invalid Supabase URL');
+  let baseUrl = '';
+  try {
+    const parsedUrl = new URL(rawUrl);
+    const host = parsedUrl.hostname.toLowerCase();
+
+    if (host === 'supabase.com' || host === 'app.supabase.com') {
+      const dashMatch = /^\/dashboard\/project\/([a-z0-9]+)/i.exec(parsedUrl.pathname);
+      if (dashMatch?.[1]) {
+        baseUrl = `https://${dashMatch[1]}.supabase.co`;
+      }
+    } else if (/^([a-z0-9-]+)\.storage\.supabase\.co$/i.test(host)) {
+      const refMatch = /^([a-z0-9-]+)\.storage\.supabase\.co$/i.exec(host);
+      if (refMatch?.[1]) {
+        baseUrl = `https://${refMatch[1]}.supabase.co`;
+      }
+    } else if (/^([a-z0-9-]+)\.supabase\.co$/i.test(host)) {
+      baseUrl = `https://${host}`;
+    }
+
+    if (!baseUrl) {
+      const isSecureProtocol = parsedUrl.protocol === 'https:';
+      const isLocalDevelopment =
+        parsedUrl.protocol === 'http:' && parsedUrl.hostname === 'localhost';
+
+      if (
+        (!isSecureProtocol && !isLocalDevelopment) ||
+        parsedUrl.username ||
+        parsedUrl.password ||
+        parsedUrl.search ||
+        parsedUrl.hash ||
+        (parsedUrl.pathname !== '' && parsedUrl.pathname !== '/')
+      ) {
+        throw new Error('Invalid Supabase URL');
+      }
+      baseUrl = parsedUrl.origin;
     }
   } catch {
-    throw new BackendIamError('Supabase eBook storage URL is invalid.');
+    throw new BackendIamError(
+      'Supabase eBook storage URL is invalid. Use your Project URL root like https://your-project-ref.supabase.co.'
+    );
   }
 
   return {
-    baseUrl: supabaseUrl,
+    baseUrl,
     serviceRoleKey: supabaseServiceRoleKey,
     bucket: supabaseEbookBucket,
   };
@@ -325,18 +378,19 @@ const storageStore: BackendStorageStore = {
         supabaseEbookObjectUrl(config.baseUrl, config.bucket, objectPath),
         {
           method: 'POST',
-          headers: {
-            Authorization: `Bearer ${config.serviceRoleKey}`,
-            apikey: config.serviceRoleKey,
+          headers: buildSupabaseHeaders(config.serviceRoleKey, {
             'Content-Type': 'application/pdf',
             'x-upsert': 'false',
-          },
+          }),
           body: new Uint8Array(buffer),
         }
       );
 
       if (!response.ok) {
-        throw new BackendIamError('Supabase could not store the eBook PDF.');
+        const detail = (await response.text().catch(() => '')).slice(0, 160);
+        throw new BackendIamError(
+          `Supabase could not store the eBook PDF (HTTP ${response.status}${detail ? `: ${detail}` : ''}).`
+        );
       }
 
       return objectPath;
@@ -361,17 +415,17 @@ const storageStore: BackendStorageStore = {
         supabaseEbookObjectUrl(config.baseUrl, config.bucket, objectPath),
         {
           method: 'GET',
-          headers: {
-            Authorization: `Bearer ${config.serviceRoleKey}`,
-            apikey: config.serviceRoleKey,
-          },
+          headers: buildSupabaseHeaders(config.serviceRoleKey),
         }
       );
 
       if (response.status === 404) return null;
 
       if (!response.ok) {
-        throw new BackendIamError('Supabase could not retrieve the eBook PDF.');
+        const detail = (await response.text().catch(() => '')).slice(0, 160);
+        throw new BackendIamError(
+          `Supabase could not retrieve the eBook PDF (HTTP ${response.status}${detail ? `: ${detail}` : ''}).`
+        );
       }
 
       return {
