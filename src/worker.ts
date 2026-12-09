@@ -295,7 +295,7 @@ const workerHandler = {
     }
 
     if (pathname === '/health' && method === 'GET') {
-      return jsonResponse({ status: 'ok', runtime: 'cloudflare-workers' });
+      return jsonResponse({ status: 'ok', runtime: 'cloudflare-workers', version: '2026-12-09-v2' });
     }
 
     const reqProto =

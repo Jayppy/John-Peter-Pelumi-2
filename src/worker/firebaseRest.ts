@@ -432,6 +432,7 @@ export function createWorkerFirebaseClients(config: {
   function getSupabaseConfig() {
     let rawUrl = config.supabaseUrl
       .trim()
+      .replace(/^SUPABASE_URL\s*=\s*/i, '')
       .replace(/^["']+|["']+$/g, '')
       .trim();
     const serviceRoleKey = config.supabaseServiceRoleKey
