@@ -30,13 +30,16 @@ service cloud.firestore {
     }
 
     function isBootstrappedAdminEmail() {
-      return isVerifiedUser() && request.auth.token.email == 'peculiarcustoms7@gmail.com';
+      return isVerifiedUser() && request.auth.token.email == 'johnpelumi50@gmail.com';
     }
 
     function isAdmin() {
       return isVerifiedUser() && (
         isBootstrappedAdminEmail() ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.email == 'johnpelumi50@gmail.com'
+        )
       );
     }
 

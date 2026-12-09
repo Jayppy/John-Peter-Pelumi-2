@@ -26,7 +26,7 @@ import {
 dotenv.config();
 
 const PORT = Number(process.env.PORT || 3000);
-const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'peculiarcustoms7@gmail.com').toLowerCase();
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'johnpelumi50@gmail.com').trim().toLowerCase();
 
 const secrets = resolveRuntimeSecrets({
   nodeEnv: process.env.NODE_ENV,

@@ -42,24 +42,28 @@ import type {
 } from '../types/platform';
 import { createDocId } from './urlUtils';
 
+const PRIMARY_ADMIN_EMAIL = (
+  import.meta.env.VITE_ADMIN_EMAIL || 'johnpelumi50@gmail.com'
+)
+  .trim()
+  .toLowerCase();
+
 export async function ensureAdminRecord(): Promise<boolean> {
   const user = auth.currentUser;
   if (!user || !user.emailVerified || !user.email) return false;
+  if (user.email.trim().toLowerCase() !== PRIMARY_ADMIN_EMAIL) return false;
   const adminRef = doc(db, 'admins', user.uid);
   try {
     const snap = await getDoc(adminRef);
     if (snap.exists()) return true;
-    if (user.email.toLowerCase() === 'peculiarcustoms7@gmail.com') {
-      await setDoc(adminRef, {
-        uid: user.uid,
-        email: user.email.slice(0, 200),
-        displayName: (user.displayName || 'John Peter Pelumi').slice(0, 120),
-        role: 'admin',
-        createdAt: serverTimestamp(),
-      });
-      return true;
-    }
-    return false;
+    await setDoc(adminRef, {
+      uid: user.uid,
+      email: user.email.slice(0, 200),
+      displayName: (user.displayName || 'John Peter Pelumi').slice(0, 120),
+      role: 'admin',
+      createdAt: serverTimestamp(),
+    });
+    return true;
   } catch (err) {
     console.warn('Admin verification check failed:', err);
     const code = (err as { code?: string } | null)?.code || '';

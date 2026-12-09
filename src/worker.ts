@@ -187,13 +187,37 @@ async function sendEmailViaResend(
     };
   }
 
-  const fromEmail = params.senderEmail || env.EMAIL_FROM?.trim() || '';
-  const fromName = params.senderName || env.EMAIL_FROM_NAME?.trim() || 'John Peter Pelumi';
-  if (!fromEmail) {
+  const rawFromEmail = (params.senderEmail || env.EMAIL_FROM || '')
+    .trim()
+    .replace(/^["']+|["']+$/g, '')
+    .trim();
+  const rawFromName = (params.senderName || env.EMAIL_FROM_NAME || 'John Peter Pelumi')
+    .trim()
+    .replace(/^["']+|["']+$/g, '')
+    .replace(/[<>]/g, '')
+    .trim();
+
+  if (!rawFromEmail) {
     return {
       status: 'unconfigured',
       provider: 'resend',
       detail: 'EMAIL_FROM address is not configured.',
+    };
+  }
+
+  let formattedFrom = '';
+  const angleMatch = /^([^<>]*?)<\s*([^<>\s@]+@[^<>\s@]+\.[^<>\s@]+)\s*>$/.exec(rawFromEmail);
+  if (angleMatch) {
+    const label = angleMatch[1].trim() || rawFromName;
+    formattedFrom = label ? `${label} <${angleMatch[2]}>` : angleMatch[2];
+  } else if (/^[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+$/.test(rawFromEmail)) {
+    formattedFrom = rawFromName ? `${rawFromName} <${rawFromEmail}>` : rawFromEmail;
+  } else {
+    return {
+      status: 'failed',
+      provider: 'resend',
+      detail:
+        'EMAIL_FROM must be a full email address on your verified Resend domain (for example: hello@yourdomain.com), not just a domain name.',
     };
   }
 
@@ -205,7 +229,7 @@ async function sendEmailViaResend(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: `${fromName} <${fromEmail}>`,
+        from: formattedFrom,
         to: [params.to],
         subject: params.subject,
         text: params.text,
@@ -486,7 +510,7 @@ const workerHandler = {
       return handleBackendError(err, 'Server secret configuration error.');
     }
 
-    const adminEmail = (env.ADMIN_EMAIL || 'peculiarcustoms7@gmail.com').toLowerCase();
+    const adminEmail = (env.ADMIN_EMAIL || 'johnpelumi50@gmail.com').trim().toLowerCase();
     const projectId = firebaseConfig.projectId || '';
     const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
     const storageBucket = firebaseConfig.storageBucket || '';

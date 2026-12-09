@@ -168,13 +168,34 @@ export async function defaultSendEmailViaProvider(params: {
     };
   }
 
-  const fromEmail = params.senderEmail || process.env.EMAIL_FROM || process.env.SMTP_USER || '';
-  const fromName = params.senderName || process.env.EMAIL_FROM_NAME || 'John Peter Pelumi';
+  const fromEmail = (params.senderEmail || process.env.EMAIL_FROM || process.env.SMTP_USER || '')
+    .trim()
+    .replace(/^["']+|["']+$/g, '')
+    .trim();
+  const fromName = (params.senderName || process.env.EMAIL_FROM_NAME || 'John Peter Pelumi')
+    .trim()
+    .replace(/^["']+|["']+$/g, '')
+    .replace(/[<>]/g, '')
+    .trim();
   if (!fromEmail) {
     return {
       status: 'unconfigured',
       provider: cfg.provider,
       detail: 'EMAIL_FROM address is not configured.',
+    };
+  }
+
+  let formattedFrom = `${fromName} <${fromEmail}>`;
+  const angleMatch = /^([^<>]*?)<\s*([^<>\s@]+@[^<>\s@]+\.[^<>\s@]+)\s*>$/.exec(fromEmail);
+  if (angleMatch) {
+    const label = angleMatch[1].trim() || fromName;
+    formattedFrom = label ? `${label} <${angleMatch[2]}>` : angleMatch[2];
+  } else if (cfg.provider === 'resend' && !/^[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+$/.test(fromEmail)) {
+    return {
+      status: 'failed',
+      provider: 'resend',
+      detail:
+        'EMAIL_FROM must be a full email address on your verified Resend domain (for example: hello@yourdomain.com), not just a domain name.',
     };
   }
 
@@ -187,7 +208,7 @@ export async function defaultSendEmailViaProvider(params: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: `${fromName} <${fromEmail}>`,
+          from: formattedFrom,
           to: [params.to],
           subject: params.subject,
           text: params.text,

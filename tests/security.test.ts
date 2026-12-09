@@ -26,7 +26,7 @@ import {
 
 const TEST_SESSION_SECRET = 'A'.repeat(64);
 const TEST_SEAL_SECRET = 'B'.repeat(64);
-const ADMIN_EMAIL = 'peculiarcustoms7@gmail.com';
+const ADMIN_EMAIL = 'johnpelumi50@gmail.com';
 const SAMPLE_PDF_BYTES = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n');
 
 describe('JPP Security Remediation Suite (Executable Unit + HTTP Tests)', () => {

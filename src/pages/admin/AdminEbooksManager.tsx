@@ -171,7 +171,7 @@ export function AdminEbooksManager() {
     setCheckingEmail(true);
     setEmailCheckMsg(null);
     try {
-      const res = await sendAdminTestEmail(user?.email || 'peculiarcustoms7@gmail.com');
+      const res = await sendAdminTestEmail(user?.email || 'johnpelumi50@gmail.com');
       setEmailCheckMsg(`${res.deliveryStage || res.status}: ${res.detail}`);
     } catch (err) {
       setEmailCheckMsg(err instanceof Error ? err.message : 'Unable to verify email readiness.');

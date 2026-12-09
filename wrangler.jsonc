@@ -17,7 +17,7 @@
   },
   "vars": {
     "NODE_ENV": "production",
-    "ADMIN_EMAIL": "peculiarcustoms7@gmail.com",
+    "ADMIN_EMAIL": "johnpelumi50@gmail.com",
     "EMAIL_PROVIDER": "resend",
     "EMAIL_FROM_NAME": "John Peter Pelumi"
   }
